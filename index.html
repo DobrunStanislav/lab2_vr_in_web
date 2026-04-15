@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моя AR Сцена (Three.js)</title>
+    <style>
+      body { margin: 0; overflow: hidden; }
+      #container { width: 100vw; height: 100vh; position: relative; overflow: hidden; }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <div id="container"></div>
+
+    <script type="module">
+      import * as THREE from 'three';
+      import { MindARThree } from 'mindar-image-three';
+
+      // Ініціалізація MindAR
+      const mindarThree = new MindARThree({
+        container: document.querySelector("#container"),
+        imageTargetSrc: './targets.mind' // Шлях до вашого .mind файлу
+      });
+      const {renderer, scene, camera} = mindarThree;
+      
+      // Створення якоря, прив'язаного до маркера (індекс 0 - перше зображення у файлі)
+      const anchor = mindarThree.addAnchor(0);
+
+      // --- Геометрія 1: Куб ---
+      const geometry1 = new THREE.BoxGeometry(0.4, 0.4, 0.4);
+      // Використання MeshBasicMaterial за умовою завдання (зелений)
+      const material1 = new THREE.MeshBasicMaterial({ color: 0x00ff00, wireframe: false });
+      const cube = new THREE.Mesh(geometry1, material1);
+      cube.position.set(-0.5, 0, 0); // Зміщення вліво
+
+      // --- Геометрія 2: Сфера ---
+      const geometry2 = new THREE.SphereGeometry(0.25, 32, 32);
+      // Використання MeshBasicMaterial (червоний)
+      const material2 = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+      const sphere = new THREE.Mesh(geometry2, material2);
+      sphere.position.set(0, 0, 0); // По центру
+
+      // --- Геометрія 3: Конус ---
+      const geometry3 = new THREE.ConeGeometry(0.25, 0.5, 32);
+      // Використання MeshBasicMaterial (синій)
+      const material3 = new THREE.MeshBasicMaterial({ color: 0x0000ff });
+      const cone = new THREE.Mesh(geometry3, material3);
+      cone.position.set(0.5, 0, 0); // Зміщення вправо
+
+      // Додавання об'єктів до якоря (вони з'являться на маркері)
+      anchor.group.add(cube);
+      anchor.group.add(sphere);
+      anchor.group.add(cone);
+
+      // Запуск AR сцени
+      const start = async () => {
+        await mindarThree.start();
+        renderer.setAnimationLoop(() => {
+          // Анімація обертання об'єктів для кращого візуального ефекту
+          cube.rotation.x += 0.01;
+          cube.rotation.y += 0.01;
+          sphere.rotation.y += 0.01;
+          cone.rotation.x -= 0.01;
+
+          renderer.render(scene, camera);
+        });
+      }
+      
+      // Додаємо кнопку старту (політика сучасних браузерів вимагає взаємодії користувача для камери)
+      const startButton = document.createElement("button");
+      startButton.textContent = "Запустити AR";
+      startButton.style.cssText = "position: absolute; z-index: 1000; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 15px 30px; font-size: 20px;";
+      document.body.appendChild(startButton);
+      
+      startButton.addEventListener("click", () => {
+        startButton.style.display = "none";
+        start();
+      });
+    </script>
+  </body>
+</html>
